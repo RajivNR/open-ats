@@ -56,9 +56,9 @@ pathspec==1.1.1
 pillow==13.0.0
 pluggy==1.7.0
 procrastinate==3.9.0
-psycopg==3.3.9
-psycopg-binary==3.3.9 ; implementation_name != 'pypy'
-psycopg-pool==3.3.3
+psycopg==3.3.11
+psycopg-binary==3.3.11 ; implementation_name != 'pypy'
+psycopg-pool==3.3.4
 pyasn1==0.6.5
 pyasn1-modules==0.4.2
 pycparser==3.0 ; implementation_name != 'PyPy'
