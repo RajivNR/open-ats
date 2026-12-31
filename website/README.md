@@ -15,19 +15,10 @@ pipeline. Visitors can switch to the daily workspace, inspect either screenshot,
 or open the full image. The feature list links to the matching stage of an
 interactive candidate story. Documentation and self-hosting guidance follow.
 
-The website continues to say **Launching soon**. Source access is planned for
-launch, without an announced date. There is no invented demo destination,
-waitlist, customer quote or usage metric. The homepage has no GitHub links.
+The beta opened on 31 December 2026. The homepage links to GitHub, the quickstart
+and the documentation, and says plainly that openATS was built with AI coding tools.
+There is no invented demo destination, waitlist, customer quote or usage metric.
 The founder section remains removed; old letter URLs redirect to the homepage.
-
-## Documentation is held back
-
-From 12 November 2026 the documentation is not published. Its guides tell people to
-clone a repository that is still private, so `/docs/` waits for the public release.
-The header and footer name Documentation with a "Coming soon" label instead of a link, `vercel.json` sends `/docs` and anything
-under it to the homepage with a temporary redirect, and `.vercelignore` leaves the
-built `docs/` directory out of a deployment. To publish it again, revert the commit
-that made those three changes, build `docs-site/`, and deploy.
 
 ## Interactions and access
 
@@ -39,7 +30,7 @@ that made those three changes, build `docs-site/`, and deploy.
 - Reduced motion starts the tour paused and removes spatial transitions.
 - Mobile navigation supports Escape and restores focus. Native FAQ disclosures,
   readable content and navigation remain available without JavaScript.
-- Launch-detail links open the relevant FAQ and focus its summary.
+- Links to an FAQ answer open it and focus its summary.
 
 Product captures use synthetic demo data. Their existing content-versioned
 WebP variants and original PNGs remain unchanged. They show the actual product,

@@ -7,7 +7,7 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 
 This puts openATS on one server with everything it needs: PostgreSQL for the data, ClamAV to check uploads for viruses, and Caddy for HTTPS. The full guide, with backups and upgrades, is [Install on a server](/docs/self-hosting/install/).
 
-<Aside type="note" title="Beta preparation">Start with invented candidates. Before accepting real applications, complete the <a href="/docs/self-hosting/beta-checklist/">beta release checklist</a>, including email, access checks and an off-server backup and restore.</Aside>
+<Aside type="note" title="Public beta">Start with invented candidates. Before accepting real applications, complete the <a href="/docs/self-hosting/beta-checklist/">beta release checklist</a>, including email, access checks and an off-server backup and restore.</Aside>
 
 ## What you need
 
@@ -21,9 +21,8 @@ This puts openATS on one server with everything it needs: PostgreSQL for the dat
 
 1. **Download openATS and open its folder.**
 
-   <Aside type="note">The download opens at launch. This step gets its command then.</Aside>
-
    ```sh
+   git clone https://github.com/RajivNR/open-ats.git ats
    cd ats
    ```
 
@@ -49,4 +48,4 @@ This puts openATS on one server with everything it needs: PostgreSQL for the dat
 
 ## Trying it on your own computer
 
-To look around without a server, the project runs locally with Python 3.12, Node 22 and PostgreSQL, and comes with demo data: a job, candidates at each stage and an account for each role. The steps are in the project's README.
+To look around without a server, the project runs locally with Python 3.12, Node 22 and PostgreSQL, and comes with demo data: a job, candidates at each stage and an account for each role. The steps are in the project's [README](https://github.com/RajivNR/open-ats#try-it-locally).

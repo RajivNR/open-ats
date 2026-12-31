@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-beta.1 — unreleased
+## 0.1.0-beta.1 — 31 December 2026
 
 The first public beta, for self-hosting. Known limits are in
 [the beta guide](docs/beta-release.md#current-limitations).
@@ -116,5 +116,4 @@ The first public beta, for self-hosting. Known limits are in
   you back on the list: route components load lazily, so the list stays mounted while
   the profile loads and the waiting address write landed on top of it.
 
-This section describes the pending release candidate. It is not a production deployment
-or a claim that optional providers have been configured and tested by an operator.
+This is a beta. It is not a claim that optional providers have been configured and tested by an operator.

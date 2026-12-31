@@ -233,51 +233,27 @@ p {
   transform: scaleX(1);
 }
 
-/* A page that is not published yet: named, not a link. */
-.nav-soon {
-  color: var(--muted);
-  white-space: nowrap;
-  cursor: default;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  display: inline-flex;
-}
-
-.header .nav-soon {
-  font-size: .875rem;
-}
-
-.nav-soon small {
-  border: 1px solid var(--line);
-  color: var(--green);
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-size: .6875rem;
-  line-height: 1.4;
-}
-
-.launch-status {
-  white-space: nowrap;
-  align-items: center;
-  gap: 8px;
-  font-size: .8125rem;
-  display: inline-flex;
-}
-
-.header .launch-status {
+.repo-link {
   border-left: 1px solid var(--line);
   color: var(--green);
+  white-space: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   padding-left: 26px;
+  font-size: .875rem;
+  font-weight: 550;
+  text-decoration: none;
+  display: inline-flex;
 }
 
-.status-dot {
-  background: currentColor;
-  border-radius: 50%;
-  flex: none;
-  width: 6px;
-  height: 6px;
-  display: inline-block;
+.repo-link:hover {
+  text-decoration: underline;
+}
+
+.repo-link .icon {
+  width: 14px;
+  height: 14px;
 }
 
 .menu-toggle {
@@ -1107,14 +1083,8 @@ p {
   padding-top: 24px;
 }
 
-.start-notes .launch-status {
-  color: var(--green);
-  font-size: .875rem;
-  font-weight: 550;
-}
-
 .start-section .start-notes > p {
-  margin-top: 16px;
+  margin-top: 0;
   font-size: .9375rem;
 }
 
@@ -1247,7 +1217,7 @@ p {
     gap: 20px;
   }
 
-  .header .launch-status {
+  .repo-link {
     display: none;
   }
 
@@ -1440,11 +1410,10 @@ p {
   }
 }
 
-/* Too narrow for a fourth item beside the wordmark, too wide for the menu:
-   the footer still names it. */
+/* Four links and the wordmark fill this width; GitHub stays in the page. */
 @media (600px < width <= 720px) {
-  .header .nav-soon {
-    display: none;
+  .header nav {
+    gap: 14px;
   }
 }
 
@@ -1495,11 +1464,6 @@ p {
 
   .header nav a:after {
     display: none;
-  }
-
-  .header .nav-soon {
-    padding: 10px 0;
-    font-size: .9375rem;
   }
 
   .hero {
