@@ -260,14 +260,6 @@ secrets and audits dependencies. See [Contributing](CONTRIBUTING.md) for the ful
 The documentation site lives in `docs-site/` and builds its guide pages from
 repository Markdown. Run `npm ci` and `npm run dev` there to preview it.
 
-## Status
-
-openATS is preparing a public repository and self-hosted Docker beta. It has
-automated checks for the application, access boundaries and deployment/recovery
-paths. This is not a production uptime or capacity guarantee: test the intended
-workload and configure monitoring, backups and live providers on the target server.
-Use the [beta checklist](docs/beta-release.md) to track that acceptance work.
-
 ## How openATS was built
 
 openATS was built with AI coding tools. Most of the code, tests and documentation
