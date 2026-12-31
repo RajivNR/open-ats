@@ -9,7 +9,7 @@ license = {text = "AGPL-3.0-or-later"}
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.54.0",
-    "psycopg[binary,pool]>=3.3.9",
+    "psycopg[binary,pool]>=3.3.11",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.2",
     "sqlalchemy>=2.1.6",          # Core only. The ORM does not own this schema.

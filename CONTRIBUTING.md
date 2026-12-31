@@ -134,6 +134,8 @@ it before discussing history cleanup privately with a maintainer.
 
 Include the problem, the final behavior, checks run and any checks you could not
 run. Mention migrations or operator steps. For UI changes, add screenshots with
-invented data. Contributions are reviewed under the project's
+invented data. openATS is built with AI
+coding tools and you may use them too: say so in the pull request, and only submit
+changes you understand and have tested. Contributions are reviewed under the project's
 [AGPL-3.0-or-later licence](LICENSE); only submit material you have the right to
 contribute under that licence.

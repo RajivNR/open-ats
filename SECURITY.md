@@ -42,14 +42,7 @@ Enable two-factor sign-in for privileged accounts and test a restore before
 relying on backups. Third-party AI parsing and transcription are optional;
 operators decide whether those services may receive candidate data.
 
-## Maintainer checks before publication
-
-GitHub private vulnerability reporting is available for public repositories.
-As part of making this repository public, enable it under **Settings → Advanced
-Security → Private vulnerability reporting**, then verify that **Security →
-Report a vulnerability** and the form linked above are available. Do not treat
-the private issue tracker as a vulnerability-reporting route after publication.
-A monitored security email can be added as a second private route.
+## Maintainer checks before a release
 
 Run both CI and the Security workflow against the commit being released.
 The Security workflow fails on detected secrets, known Python or npm dependency

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://openats.in/sitemap.xml
+Sitemap: https://openats.in/docs/sitemap-index.xml
