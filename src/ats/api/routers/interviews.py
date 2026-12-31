@@ -300,7 +300,8 @@ def _visible(row: dict[str, Any], reads_feedback: bool, caller_id: object) -> Sc
     their own feedback on the application is in."""
     if reads_feedback or row["submitted_by"] == caller_id:
         return ScorecardSummary(**row)
-    return ScorecardSummary(**{**row, "overall": None, "summary": None}, hidden=True)
+    redacted: dict[str, Any] = {**row, "overall": None, "summary": None}
+    return ScorecardSummary(**redacted, hidden=True)
 
 
 async def _interview_rows(conn: Tx, application_id: uuid.UUID) -> list[InterviewRow]:

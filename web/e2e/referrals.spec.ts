@@ -40,6 +40,7 @@ test("a member refers someone and the hiring team picks the referral up", async 
   await expect(mine.getByRole("link")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Work email")).toBeVisible();
   await signIn(page, "recruiter@example.test");
   await page.goto("/referrals?tab=received");
   const row = page.getByRole("row", { name: /Mary Jackson/ });
