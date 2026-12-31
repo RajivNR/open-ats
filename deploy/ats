@@ -1,0 +1,257 @@
+#!/usr/bin/env bash
+# ats: install and run openATS on this server, with Docker Compose.
+#
+#   deploy/ats install         set up deploy/.env, start everything, create the first owner
+#   deploy/ats status          what is running, and whether openATS answers
+#   deploy/ats logs [service]  follow the logs (app, db, clamav or caddy)
+#   deploy/ats doctor          check this server is ready, and say what to fix
+#   deploy/ats backup          back up the database, files and key (deploy/backup.sh)
+#   deploy/ats restore DIR     put everything back to a backup (deploy/restore.sh)
+#   deploy/ats upgrade         back up, pull the new version, and restart it
+#   deploy/ats create-owner    add an organization and its first owner
+#
+# Every question can be answered ahead in the environment, for scripts and CI:
+# ATS_DOMAIN, ATS_ORG_NAME, ATS_ORG_SLUG, ATS_OWNER_EMAIL, ATS_OWNER_NAME and
+# ATS_OWNER_PASSWORD. --yes takes the defaults and never asks.
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+self="$here/$(basename "$0")"
+cd "$here"
+
+YES=false
+args=()
+for arg in "$@"; do
+  case "$arg" in
+    -y|--yes) YES=true ;;
+    *) args+=("$arg") ;;
+  esac
+done
+set -- "${args[@]+"${args[@]}"}"
+
+if [ -t 1 ]; then bold=$'\e[1m'; red=$'\e[31m'; green=$'\e[32m'; yellow=$'\e[33m'; off=$'\e[0m'
+else bold=""; red=""; green=""; yellow=""; off=""; fi
+say()  { printf '%s\n' "$*"; }
+ok()   { printf '%s✓%s %s\n' "$green" "$off" "$*"; }
+warn() { printf '%s!%s %s\n' "$yellow" "$off" "$*"; }
+fail() { printf '%s✗%s %s\n' "$red" "$off" "$*" >&2; exit 1; }
+step() { printf '\n%s%s%s\n' "$bold" "$*" "$off"; }
+
+# ask VAR "Question" [default]: use $VAR when set, else ask, else the default.
+ask() {
+  local var="$1" question="$2" default="${3:-}" answer
+  if [ -n "${!var:-}" ]; then return; fi
+  if $YES || [ ! -t 0 ]; then
+    [ -n "$default" ] || fail "Set $var: there is no one to ask."
+    printf -v "$var" '%s' "$default"; return
+  fi
+  read -r -p "$question${default:+ [$default]}: " answer
+  printf -v "$var" '%s' "${answer:-$default}"
+  [ -n "${!var}" ] || fail "$question is needed."
+}
+
+ask_secret() {
+  local var="$1" question="$2" answer again
+  if [ -n "${!var:-}" ]; then return; fi
+  if $YES || [ ! -t 0 ]; then fail "Set $var: there is no one to ask."; fi
+  while true; do
+    read -r -s -p "$question: " answer; echo
+    if [ "${#answer}" -lt 12 ]; then warn "Use at least 12 characters."; continue; fi
+    read -r -s -p "Once more: " again; echo
+    [ "$answer" = "$again" ] && break
+    warn "Those did not match. Try again."
+  done
+  printf -v "$var" '%s' "$answer"
+}
+
+confirm() {
+  $YES && return 0
+  [ -t 0 ] || return 1
+  local answer
+  read -r -p "$1 [y/N]: " answer
+  case "$answer" in y|Y|yes|Yes) return 0 ;; *) return 1 ;; esac
+}
+
+env_value() { [ -f .env ] && sed -n "s/^$1=//p" .env | tail -n 1 || true; }
+
+compose() { docker compose "$@"; }
+
+need_docker() {
+  command -v docker > /dev/null 2>&1 || fail "Docker is not installed. Run deploy/ats doctor for how to install it."
+  docker compose version > /dev/null 2>&1 || fail "The Docker Compose plugin is missing. Run deploy/ats doctor."
+  docker info > /dev/null 2>&1 || fail "Docker is installed but this user cannot use it. Add yourself to the docker group, or use sudo."
+}
+
+# ---------------------------------------------------------------------------
+
+cmd_doctor() {
+  local problems=0
+  step "Checking this server"
+  if command -v docker > /dev/null 2>&1; then
+    ok "Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null || echo installed)"
+  else
+    warn "Docker is not installed. On Ubuntu or Debian: curl -fsSL https://get.docker.com | sudo sh"
+    problems=$((problems + 1))
+  fi
+  local version
+  version="$(docker compose version --short 2>/dev/null || true)"
+  if [ -n "$version" ]; then
+    if printf '%s\n%s\n' "2.24.0" "${version#v}" | sort -V -C; then ok "Docker Compose $version"
+    else warn "Docker Compose $version is older than 2.24. Update Docker."; problems=$((problems + 1)); fi
+  else
+    warn "The Docker Compose plugin is missing."; problems=$((problems + 1))
+  fi
+  if [ -r /proc/meminfo ]; then
+    local mem_mb
+    mem_mb=$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 1024 ))
+    if [ "$mem_mb" -ge 3500 ]; then ok "Memory: ${mem_mb} MB"
+    else warn "Memory: ${mem_mb} MB. openATS with ClamAV needs about 4 GB."; problems=$((problems + 1)); fi
+  fi
+  local free_gb
+  free_gb=$(df -Pk . | awk 'NR==2 {print int($4 / 1048576)}')
+  if [ "$free_gb" -ge 10 ]; then ok "Disk: ${free_gb} GB free"
+  else warn "Disk: ${free_gb} GB free. Leave at least 10 GB for the database, files and backups."; problems=$((problems + 1)); fi
+  if [ -f .env ]; then
+    local domain password
+    domain="$(env_value ATS_DOMAIN)"; password="$(env_value POSTGRES_PASSWORD)"
+    if [ -n "$domain" ] && [ "$domain" != "ats.example.com" ]; then ok "Domain: $domain"
+    else warn "Set ATS_DOMAIN in deploy/.env, or run deploy/ats install."; problems=$((problems + 1)); fi
+    [ -n "$password" ] && ok "Database password is set" \
+      || { warn "Set POSTGRES_PASSWORD in deploy/.env."; problems=$((problems + 1)); }
+    if [ -n "$domain" ] && [ "$domain" != "localhost" ] && command -v getent > /dev/null 2>&1; then
+      local resolved
+      resolved="$(getent ahosts "$domain" | awk 'NR==1 {print $1}')"
+      if [ -n "$resolved" ]; then ok "$domain points at $resolved"
+      else warn "$domain does not resolve yet. Point its DNS at this server before installing."; problems=$((problems + 1)); fi
+    fi
+  else
+    warn "No deploy/.env yet. deploy/ats install makes one."
+  fi
+  if [ "$problems" -eq 0 ]; then ok "Ready."; else warn "$problems thing(s) to fix."; fi
+  return 0
+}
+
+cmd_install() {
+  step "1/4  Settings"
+  if [ -f .env ] && [ -n "$(env_value POSTGRES_PASSWORD)" ]; then
+    ok "Using deploy/.env as it is."
+    ATS_DOMAIN="${ATS_DOMAIN:-$(env_value ATS_DOMAIN)}"
+  else
+    ask ATS_DOMAIN "The domain people will reach openATS at (its DNS already pointing here)"
+    local password
+    password="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+    [ -f .env ] || cp .env.example .env
+    # Rewrite the two settings, keeping everything else in the file.
+    sed -i.bak -e "s/^ATS_DOMAIN=.*/ATS_DOMAIN=$ATS_DOMAIN/" \
+               -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$password/" .env
+    rm -f .env.bak
+    chmod 600 .env
+    ok "Wrote deploy/.env for $ATS_DOMAIN, with a new database password."
+  fi
+
+  step "2/4  Checking the server"
+  need_docker
+  cmd_doctor > /dev/null
+  ok "Docker is ready."
+
+  step "3/4  Building and starting openATS, PostgreSQL, ClamAV and Caddy"
+  say "The first start takes a few minutes: ClamAV downloads its virus signatures."
+  compose up -d --build --wait --wait-timeout 900
+  ok "Everything is running."
+
+  step "4/4  Your organization and its first owner"
+  cmd_create_owner
+  say ""
+  ok "${bold}openATS is ready at https://$ATS_DOMAIN${off}"
+  say "Next: sign in, set up email under Integrations → Email, and turn on two-factor sign-in."
+  say "Back up every night: deploy/ats backup (see docs/deployment.md for a cron line)."
+}
+
+cmd_create_owner() {
+  need_docker
+  ask ATS_ORG_NAME "Organization name"
+  local default_slug
+  default_slug="$(printf '%s' "$ATS_ORG_NAME" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//')"
+  ask ATS_ORG_SLUG "Short name for addresses, as in /careers/<name>" "$default_slug"
+  ask ATS_OWNER_NAME "Your full name"
+  ask ATS_OWNER_EMAIL "Your email address"
+  ask_secret ATS_OWNER_PASSWORD "A password for that account (12 characters or more)"
+  ATS_OWNER_PASSWORD="$ATS_OWNER_PASSWORD" compose run --rm --no-deps -T -e ATS_OWNER_PASSWORD app \
+    create-owner --name "$ATS_ORG_NAME" --slug "$ATS_ORG_SLUG" \
+    --email "$ATS_OWNER_EMAIL" --full-name "$ATS_OWNER_NAME"
+}
+
+cmd_status() {
+  need_docker
+  compose ps
+  local domain
+  domain="$(env_value ATS_DOMAIN)"
+  step "Health"
+  if compose exec -T app python -c "import json, urllib.request; print(json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)))" 2>/dev/null; then
+    ok "openATS answers inside the server."
+  else
+    warn "openATS does not answer yet. See deploy/ats logs app."
+  fi
+  if [ -n "$domain" ] && command -v curl > /dev/null 2>&1; then
+    if curl -fsS --max-time 10 "https://$domain/health" > /dev/null 2>&1; then
+      ok "https://$domain answers."
+    else
+      warn "https://$domain does not answer from here. Check DNS, ports 80 and 443, and deploy/ats logs caddy."
+    fi
+  fi
+}
+
+cmd_logs() {
+  need_docker
+  compose logs --tail 200 -f "$@"
+}
+
+cmd_backup() {
+  need_docker
+  ./backup.sh "$@"
+}
+
+cmd_restore() {
+  need_docker
+  [ $# -ge 1 ] || fail "Name the backup folder: deploy/ats restore deploy/backups/ats-<time>"
+  if $YES; then ./restore.sh "$1" --yes; else ./restore.sh "$1"; fi
+}
+
+cmd_upgrade() {
+  need_docker
+  step "1/3  Backing up first"
+  ./backup.sh
+  step "2/3  Getting the new version"
+  local before after
+  before="$(git -C .. rev-parse --short HEAD)"
+  git -C .. pull --ff-only
+  after="$(git -C .. rev-parse --short HEAD)"
+  if [ "$before" = "$after" ]; then
+    ok "Already up to date ($after)."
+    confirm "Rebuild and restart anyway?" || return 0
+  else
+    ok "Updated $before → $after. Read docs/product-integrations.md#upgrade-notes for anything to do."
+  fi
+  step "3/3  Rebuilding and restarting (new database changes apply as openATS starts)"
+  compose up -d --build --wait --wait-timeout 900
+  ok "Upgraded. If something is wrong: git checkout $before, deploy/ats upgrade, then deploy/ats restore the backup above."
+}
+
+usage() {
+  sed -n '2,15p' "$self" | sed 's/^# \{0,1\}//'
+}
+
+command="${1:-help}"
+[ $# -gt 0 ] && shift
+case "$command" in
+  install) cmd_install "$@" ;;
+  status) cmd_status "$@" ;;
+  logs) cmd_logs "$@" ;;
+  doctor) cmd_doctor "$@" ;;
+  backup) cmd_backup "$@" ;;
+  restore) cmd_restore "$@" ;;
+  upgrade) cmd_upgrade "$@" ;;
+  create-owner) cmd_create_owner "$@" ;;
+  help|-h|--help) usage ;;
+  *) usage; fail "Unknown command: $command" ;;
+esac

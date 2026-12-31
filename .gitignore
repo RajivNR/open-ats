@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node, for the React frontend
+node_modules/
+dist/
+
+# Local config
+.env
+.env.local
+*.log
+var/
+web/dist/
+*.tsbuildinfo
+web/test-results/
+web/playwright-report/
+.tools/
+.runtime/
+deploy/backups/
+
+# Local design notes
+.impeccable/
+website/PRODUCT.md

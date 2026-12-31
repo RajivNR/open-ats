@@ -1,0 +1,76 @@
+# Render Blueprint for openATS: the app, its own PostgreSQL and a ClamAV virus
+# check, each a Render service. See deploy/cloud/README.md.
+#
+# PostgreSQL runs as a private service with a disk rather than Render's managed
+# database: openATS's database functions need a login that bypasses row security
+# (the postgres image's own user does), and that has not been tested on
+# managed databases whose admin login is not a superuser.
+services:
+  - type: web
+    name: ats
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: standard
+    healthCheckPath: /ready
+    disk:
+      name: ats-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: PGHOST
+        fromService: { type: pserv, name: ats-db, property: host }
+      - key: PGPORT
+        value: "5432"
+      - key: PGUSER
+        value: ats
+      - key: PGDATABASE
+        value: ats
+      - key: PGPASSWORD
+        fromService: { type: pserv, name: ats-db, envVarKey: POSTGRES_PASSWORD }
+      - key: VIRUS_SCAN
+        value: clamav
+      - key: CLAMAV_HOST
+        fromService: { type: pserv, name: ats-clamav, property: host }
+      # Render's proxy is the only client.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      # First start: create the organization and its owner. Ignored afterwards;
+      # delete ATS_OWNER_PASSWORD once you have signed in.
+      - key: ATS_ORG_NAME
+        sync: false
+      - key: ATS_ORG_SLUG
+        sync: false
+      - key: ATS_OWNER_NAME
+        sync: false
+      - key: ATS_OWNER_EMAIL
+        sync: false
+      - key: ATS_OWNER_PASSWORD
+        sync: false
+
+  - type: pserv
+    name: ats-db
+    runtime: image
+    image:
+      url: docker.io/library/postgres:16-alpine
+    plan: standard
+    disk:
+      name: ats-postgres
+      mountPath: /var/lib/postgresql/data
+      sizeGB: 10
+    envVars:
+      - key: POSTGRES_USER
+        value: ats
+      - key: POSTGRES_DB
+        value: ats
+      - key: POSTGRES_PASSWORD
+        generateValue: true
+      - key: PGDATA
+        value: /var/lib/postgresql/data/pgdata
+
+  - type: pserv
+    name: ats-clamav
+    runtime: image
+    image:
+      url: docker.io/clamav/clamav:stable
+    # ClamAV holds its signatures in memory: give it about 3 GB.
+    plan: standard

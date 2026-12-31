@@ -1,0 +1,39 @@
+/* Scoped controls for the recruiter overview and pipeline. */
+.recruiter-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+.recruiter-filters label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size:var(--text-caption);
+  font-weight: 600;
+}
+.recruiter-filters .recruiter-search { flex: 1 1 220px; }
+.recruiter-filters input, .recruiter-filters select {
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  background: white;
+}
+.recruiter-filters button { min-height: 38px; }
+.recruiter-filters button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.recruiter-filters [role="status"] { padding-block: 10px; font-size:var(--text-caption); }
+.overview-job-filters { margin: 0 24px 16px; }
+.recruiter-no-results { padding: 12px 24px; color: var(--muted); font-size:var(--text-small); }
+@media (max-width: 600px) {
+  .recruiter-filters label { width: 100%; }
+  .overview-job-filters { margin-inline: 12px; }
+}

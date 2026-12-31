@@ -1,0 +1,252 @@
+# Every change is checked the way it is checked locally: the database suite
+# against a real PostgreSQL, lint and types, the frontend tests and build, the
+# generated API types against the backend, and the browser scenarios for each
+# workspace role.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its older run. On main every commit
+# finishes its own run, so no commit is left unchecked (or shown as cancelled)
+# because another landed minutes later; runs queue rather than overlap.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend, database and types
+    # Keep PostgreSQL's native backup tools aligned with the service below.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ats
+          POSTGRES_PASSWORD: ats
+          POSTGRES_DB: ats
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ats"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Tests create and drop their own scratch databases from this server.
+      DATABASE_URL: postgresql://ats:ats@127.0.0.1:5432/postgres
+      ATS_TEST_PG_BIN: /usr/lib/postgresql/16/bin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - name: Install
+        run: python -m pip install -e ".[dev]" -c constraints.txt
+      - name: Lint
+        run: ruff check src db/test
+      - name: Types
+        run: mypy src
+      - name: Database and HTTP tests
+        run: pytest db/test -q
+
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Component tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Zapier app matches the events ATS emits
+        run: node --test test/*.test.js
+        working-directory: integrations/zapier
+
+  api-contract:
+    name: Generated API types match the backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python -m pip install -e . -c constraints.txt
+      - run: npm ci
+        working-directory: web
+      - name: Regenerate types
+        run: |
+          python -m ats.openapi > "$RUNNER_TEMP/openapi.json"
+          cd web && npx openapi-typescript "$RUNNER_TEMP/openapi.json" -o src/api/schema.d.ts
+      - name: Fail if the committed types are stale
+        run: |
+          if ! git diff --exit-code -- web/src/api/schema.d.ts; then
+            echo "::error file=web/src/api/schema.d.ts::API types are out of date. Run python scripts/api_types.py and commit the result."
+            exit 1
+          fi
+      - name: Fail if the docs site's API reference is stale
+        run: |
+          python scripts/docs_openapi.py
+          if ! git diff --exit-code -- docs-site/src/openapi.json; then
+            echo "::error file=docs-site/src/openapi.json::The docs API reference is out of date. Run python scripts/docs_openapi.py and commit the result."
+            exit 1
+          fi
+
+  docs:
+    name: Documentation site builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: docs-site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - run: npm ci
+      # Splits docs/ into pages first, and fails if a section is left without
+      # a page or a link points at a section that no longer exists.
+      - run: npm run build
+
+  e2e:
+    name: Browser scenarios for each role
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ats
+          POSTGRES_PASSWORD: ats
+          POSTGRES_DB: ats_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ats"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      E2E_DATABASE_URL: postgresql://ats:ats@127.0.0.1:5432/ats_e2e
+      E2E_PYTHON: python
+      E2E_PRODUCTION: "1"
+      # The hosted image already includes Chrome and its system libraries.
+      # Avoid apt/browser downloads, which depend on external package mirrors.
+      E2E_BROWSER_CHANNEL: chrome
+      # Show the API and Vite servers' output, including each request, so a
+      # failure or a flaky retry can be read from the log.
+      DEBUG: pw:webserver
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python -m pip install -e . -c constraints.txt
+      - run: npm ci
+        working-directory: web
+      - name: Verify runner Chrome
+        run: google-chrome --version
+      - name: Build the frontend served by FastAPI
+        run: npm run build
+        working-directory: web
+      - name: Run scenarios
+        run: npm run test:e2e
+        working-directory: web
+      # Also after a pass: a scenario that failed and passed on retry leaves its
+      # failed attempt's trace in test-results, and that is the one worth reading.
+      - name: Keep the report and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report
+            web/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  deploy:
+    name: Production image, clean install, backup and restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OWNER_EMAIL: owner@example.test
+      ATS_OWNER_PASSWORD: smoke-test-owner-password
+      # deploy/ats install asks these; set ahead, it asks nothing.
+      ATS_DOMAIN: localhost
+      ATS_ORG_NAME: Smoke Co
+      ATS_ORG_SLUG: smoke
+      ATS_OWNER_NAME: Owner
+      ATS_OWNER_EMAIL: owner@example.test
+    steps:
+      - uses: actions/checkout@v7
+      # What docs/deployment.md tells people to run, on a machine that has
+      # never run ATS: the deploy command, from settings to the first owner.
+      - name: Install with deploy/ats
+        run: deploy/ats install --yes
+      - name: Status
+        run: deploy/ats status
+      - name: Sign in, store a CV, refuse the EICAR test file
+        run: python scripts/deploy_smoke.py https://localhost setup --email "$OWNER_EMAIL" --insecure
+      - name: Back up
+        run: deploy/ats backup
+      - name: Change something after the backup
+        run: python scripts/deploy_smoke.py https://localhost later --email "$OWNER_EMAIL" --insecure
+      - name: Restore
+        run: |
+          deploy/ats restore "$(ls -d deploy/backups/ats-* | tail -n 1)" --yes
+          docker compose -f deploy/compose.yml up -d --wait --wait-timeout 300
+      - name: Check what came back
+        run: python scripts/deploy_smoke.py https://localhost restored --email "$OWNER_EMAIL" --insecure
+      - name: Logs
+        if: ${{ failure() }}
+        run: docker compose -f deploy/compose.yml logs --no-color --tail 300

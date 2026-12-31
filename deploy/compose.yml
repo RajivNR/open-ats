@@ -1,0 +1,87 @@
+# A production installation on one server: openATS, PostgreSQL, ClamAV, and Caddy
+# for HTTPS. Settings come from deploy/.env (copy .env.example); every step is
+# in docs/deployment.md.
+#
+#   docker compose up -d --build
+#
+# Only Caddy is reachable from outside, on ports 80 and 443. The database, the
+# scanner and openATS itself are on the compose network alone.
+
+name: ats
+
+services:
+  app:
+    build:
+      context: ..
+    image: ${ATS_IMAGE:-ats:local}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://ats:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/ats
+      PUBLIC_BASE_URL: https://${ATS_DOMAIN:?set ATS_DOMAIN in deploy/.env}
+      VIRUS_SCAN: clamav
+      CLAMAV_HOST: clamav
+      # Caddy is the only client, so the address it forwards is the visitor's.
+      # Upload limits and sign-in throttling count by that address.
+      FORWARDED_ALLOW_IPS: "*"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ats_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      clamav:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ats
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: ats
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ats -d ats"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Downloads fresh signatures itself, several times a day. It needs about
+  # 1.5 GB of memory once they are loaded, and a few minutes on first start;
+  # until then, uploads are refused with "try again in a few minutes".
+  clamav:
+    image: clamav/clamav:1.5
+    restart: unless-stopped
+    volumes:
+      - clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10m
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      ATS_DOMAIN: ${ATS_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  ats_data:
+  postgres_data:
+  clamav_data:
+  caddy_data:
+  caddy_config:

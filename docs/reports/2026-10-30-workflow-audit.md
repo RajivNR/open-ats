@@ -1,0 +1,54 @@
+# ATS workflow audit — 30 October 2026
+
+Confirmed: six workflow issues were corrected. The final validation passed 917 backend tests, 527 frontend tests and 38 browser scenarios. Type checking, lint, generated API types and the production build passed.
+
+## Fixes
+
+| Flow | Problem | Result |
+|---|---|---|
+| Overview → waiting applications | Both waiting links opened the general analytics page, without the people behind the count. | Both open a dedicated waiting report. It lists active applications beyond the same threshold as Overview, longest first, with candidate/job links, paging and CSV export. |
+| Detailed reports | Report, requisition and page existed only in component state; refresh and return links lost the selection. | These selections live in the URL and work with reload and browser history. Unsupported/admin-only report selections fall back to an available report. |
+| Search → profile review | The “new since” cutoff was omitted from the saved review context, so returning or fetching another page broadened the list. | The cutoff stays in the back link and subsequent search requests. |
+| Search history | Back/Forward changed the URL but retained the previous query and skill input. | Inputs and requests follow history navigation. Debounced URL updates preserve spaces the user is still typing. |
+| Workable import preview | Changing the account name left a preview from the previous account visible and actionable. | Changing the account clears the preview; the new account must be previewed again. No live provider import was performed. |
+| Shared workflow forms | “Saved” remained visible after another unsaved edit. | The confirmation clears when a field changes. |
+
+The waiting report uses the application role and existing row-level policies. Tests check foreign organizations, unassigned jobs, inactive membership, exclusion of closed/recent applications, exact totals beyond the final page, ordering and matching CSV contents. Historical fixtures are created through decisions; stage-history protections remain enabled.
+
+## Coverage
+
+The automated suites exercise the implemented flows below. This is coverage of those scenarios, not a claim that every possible input or third-party condition has been exhausted.
+
+| Flow family | Checks |
+|---|---|
+| Sign-in and accounts | Password sign-in, invitations/recovery, session retry, two-factor setup/requirement/recovery and workspace roles. |
+| Jobs | Creation, application questions, approvals, pipeline/team settings, publishing/careers pages, job health/closeout, templates and copies. |
+| Candidates | Intake/resume handling, CSV/source imports, duplicate detection/merge, profile review/corrections, tags, filters, saved searches and review navigation. |
+| Applications | Assignment, transitions, rejection/withdrawal/hold/hire rules, bulk decisions and permission boundaries. |
+| Interviews | Scheduling, candidate self-scheduling, panels, scorecards, notes, recording/consent, transcript adapters and debrief/preparation flows. |
+| Offers and starters | Approval separation, offer actions/letters, candidate signing/countersignature and onboarding. |
+| Candidate-facing links | Careers application/questions, portal, documents, references, surveys and expired/reused-link handling. |
+| Communications | Inbox/templates, follow-ups, outreach/talent pools, automation and delivery adapters using test services/mocks. |
+| Reporting | Dashboard, detailed reports/exports, forecasts/team activity, waiting drill-down, query-state restoration and privacy-scoped results. |
+| Administration/integrations | Settings, team access, privacy/audit, AI review, calendar/email/chat/video/job-board adapters, SSO, SCIM, API keys and webhook permissions. |
+
+Interactive checks used an isolated copy of the local ATS database, with local document files copied into its own storage and background work/email delivery disabled. Checks covered all 14 primary workspace destinations, job application/health/rediscovery/settings tabs, all 26 settings sections and all six integration sections. No error alerts were observed in the configuration-section load checks. The copied database's 30-row waiting count matched its new report; candidate return and report-filter reload were verified interactively.
+
+## Validation evidence
+
+- Backend: `.runtime/flow-audit-backend-final.log` — 917 passed.
+- Frontend/typecheck/build: `.runtime/flow-audit-frontend-final.log` — 74 files / 527 tests passed; production build completed.
+- Browser: `.runtime/flow-audit-browser-complete.log` — 38 passed. The two new handoff scenarios create their own historical/paged data only in `ats_e2e`.
+- Report/permission checks: `.runtime/flow-audit-report-tests-final.log` — 25 passed.
+- Initial reproductions: `.runtime/flow-audit-reproductions.log` and `.runtime/flow-audit-saved-reproduction.log`.
+- Static checks: `.runtime/flow-audit-lint.log`, `.runtime/flow-audit-mypy.log`; API types regenerated by `scripts/api_types.py`.
+- Browser screenshot: `.runtime/flow-audit-waiting.png`.
+- Main-data inventory and source hashes: `.runtime/flow-audit-summary.json`.
+
+The initial new browser cases assumed pre-existing aged/paged data and then targeted an ambiguous Next control during a page transition. Fixtures and scoped profile-navigation locators corrected those test assumptions; the final complete browser run is the result above.
+
+## Boundaries
+
+Calendar, email and SSO are not configured in this installation. Their configuration screens loaded, and adapters/permissions were tested with fixtures and mocks; live provider sign-in, real delivery, DNS and external synchronization were not performed. No real email or chat messages were sent.
+
+This audit introduces no database migration. Main candidate/application/document records were checked against the post-upgrade inventory; all workflow mutations and fixtures ran in disposable copies or scratch databases. The earlier 100,000-profile load test's unmet latency target was not re-certified by these functional tests; see [performance results](2026-10-30-performance-fixes.md).
