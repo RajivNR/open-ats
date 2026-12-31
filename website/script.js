@@ -307,14 +307,16 @@
     reducedMotion.addEventListener('change', event => { if (event.matches) finish(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); });
   });
-  document.querySelectorAll('a[href="#setup-guide"]').forEach(link => link.addEventListener('click', event => {
+  const answers = [...document.querySelectorAll('.faq-list details[id]')];
+  answers.forEach(details => document.querySelectorAll(`a[href="#${details.id}"]`).forEach(link => link.addEventListener('click', event => {
     event.preventDefault();
-    const details = document.getElementById('setup-guide');
     details.dispatchEvent(new Event('open-details'));
-    if (location.hash !== '#setup-guide') history.pushState(null,'','#setup-guide');
+    if (location.hash !== `#${details.id}`) history.pushState(null,'',`#${details.id}`);
     details.querySelector('summary').focus({preventScroll:true});
     details.scrollIntoView({block:'start',behavior:reducedMotion.matches ? 'instant' : 'smooth'});
-  }));
+  })));
+  const linked = answers.find(details => `#${details.id}` === location.hash);
+  if (linked) linked.open = true;
   document.querySelectorAll('[data-journey-stage]').forEach(link => link.addEventListener('click', () => {
     paused = true;
     updateMotion();

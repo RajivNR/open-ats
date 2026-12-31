@@ -15,7 +15,8 @@ prepare and sign offers from one workspace, on infrastructure you control.
 **[Get started](#getting-started)** · **[Explore the features](docs/features.md)** ·
 **[Read the docs](#documentation)** · **[Contribute](CONTRIBUTING.md)**
 
-> **Beta preparation:** start with a synthetic-data pilot. Use the
+> **Public beta, built with AI coding tools:** see [how it was built](#how-openats-was-built).
+> Start with a synthetic-data pilot. Use the
 > [release and operator checklist](docs/beta-release.md) before accepting real
 > applications. Live integrations and production capacity need verification on
 > your installation.
@@ -266,6 +267,23 @@ automated checks for the application, access boundaries and deployment/recovery
 paths. This is not a production uptime or capacity guarantee: test the intended
 workload and configure monitoring, backups and live providers on the target server.
 Use the [beta checklist](docs/beta-release.md) to track that acceptance work.
+
+## How openATS was built
+
+openATS was built with AI coding tools. Most of the code, tests and documentation
+was written by AI, including Claude Code, directed by Rajiv NR, who decided what to
+build and how it should work.
+
+What has been checked: automated tests, type checks, dependency audits and secret
+scans run on every change, and a clean install, backup and restore are tested on the
+production image. What has not: openATS has had no independent security audit and is
+not yet proven in production. Review the code and try it with invented data before
+you trust it with real candidates. If something looks wrong,
+[tell us](https://github.com/RajivNR/open-ats/issues), or
+[report it privately](SECURITY.md) if it is a security problem.
+
+This is separate from the AI features inside openATS, which are optional and off by
+default.
 
 ## Contributing and security
 

@@ -18,8 +18,7 @@ export default defineConfig({
       description: "Documentation for openATS, the open source, self-hosted applicant tracking system where people make the decisions.",
       customCss: ["./src/styles/ats.css"],
       components: { Header: "./src/components/DocsHeader.astro" },
-      // No repository link yet: the code opens at launch.
-      social: [],
+      social: [{ icon: "github", label: "GitHub", href: "https://github.com/RajivNR/open-ats" }],
       plugins: [
         starlightOpenAPI([
           {
