@@ -229,6 +229,14 @@ jobs:
       ATS_OWNER_EMAIL: owner@example.test
     steps:
       - uses: actions/checkout@v7
+      # Some GitHub runners keep a proxy of their own on 127.0.0.2:443, which
+      # stops anything from taking port 443 on every address. Only this test
+      # changes: installs still publish 443 on all of them.
+      # https://github.com/actions/runner-images/issues/15496
+      - name: Publish HTTPS on 127.0.0.1 only
+        run: |
+          sed -i 's/- "443:443"/- "127.0.0.1:443:443"/' deploy/compose.yml
+          grep -q '"127.0.0.1:443:443"' deploy/compose.yml
       # What docs/deployment.md tells people to run, on a machine that has
       # never run ATS: the deploy command, from settings to the first owner.
       - name: Install with deploy/ats
