@@ -1,0 +1,9 @@
+# HTTPS for openATS. Caddy gets and renews the certificate itself, once the domain's
+# DNS points at this server and ports 80 and 443 are open.
+{$ATS_DOMAIN} {
+	# Matches openATS's own cap (ats.api.body_limit); refused here before it reaches the app.
+	request_body {
+		max_size 18MB
+	}
+	reverse_proxy app:8000
+}

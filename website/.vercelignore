@@ -1,0 +1,13 @@
+.vite/
+node_modules/
+README.md
+.env*
+.vercel/
+.gitignore
+
+DESIGN.md
+PRODUCT.md
+# Documentation is held back until the repository is public. Remove this line,
+# the two /docs redirects in vercel.json, and restore the homepage links.
+docs/
+.impeccable/

@@ -1,0 +1,25 @@
+#cloud-config
+# openATS on any Ubuntu server: DigitalOcean Droplets, Hetzner Cloud, AWS Lightsail,
+# Linode, Vultr. Paste this as "user data" when creating the server, after
+# filling in the five values below. Point the domain's DNS at the server first,
+# so Caddy can get its HTTPS certificate. Progress: /var/log/ats-install.log.
+#
+# Give the server at least 4 GB of memory (ClamAV needs about 3 GB).
+write_files:
+  - path: /etc/ats-install.env
+    permissions: "0600"
+    content: |
+      ATS_DOMAIN=ats.example.com
+      ATS_ORG_NAME=My company
+      ATS_ORG_SLUG=my-company
+      ATS_OWNER_NAME=Your name
+      ATS_OWNER_EMAIL=you@example.com
+      # At least 12 characters. This file is deleted after installing.
+      ATS_OWNER_PASSWORD=change-me-to-something-long
+      ATS_REPO=https://github.com/RajivNR/open-ats.git
+      ATS_REF=main
+runcmd:
+  - [sh, -c, "curl -fsSL https://get.docker.com | sh >> /var/log/ats-install.log 2>&1"]
+  - [sh, -c, "apt-get install -y git >> /var/log/ats-install.log 2>&1"]
+  - [sh, -c, ". /etc/ats-install.env && git clone --depth 1 --branch \"$ATS_REF\" \"$ATS_REPO\" /opt/ats >> /var/log/ats-install.log 2>&1"]
+  - [sh, -c, "set -a && . /etc/ats-install.env && set +a && /opt/ats/deploy/ats install --yes >> /var/log/ats-install.log 2>&1; rm -f /etc/ats-install.env"]

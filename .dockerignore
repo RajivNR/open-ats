@@ -1,0 +1,22 @@
+# Only what the image builds from. Anything local (data, keys, environments,
+# the portable PostgreSQL) stays out of the build context.
+*
+!Dockerfile
+!LICENSE
+!pyproject.toml
+!constraints.txt
+!src/
+!db/migrate.py
+!db/bootstrap.py
+# The demo data, for demo mode (src/ats/demo.py).
+!db/seed_dev.py
+!db/seed_demo_people.py
+!db/migrations/
+!deploy/entrypoint.sh
+!web/
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+**/__pycache__/
+**/*.tsbuildinfo

@@ -1,0 +1,672 @@
+/*
+ * Deliberately small. A board that a recruiter stares at all day should be
+ * quiet, dense enough to see a whole pipeline without scrolling, and obvious
+ * about where the keyboard focus is.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+.required {
+  font-weight: 600;
+}
+
+.centred {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button,
+.button {
+  font: inherit;
+  text-align: center;
+}
+
+button.link {
+  border: none;
+}
+
+/* Shell ------------------------------------------------------------------ */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.top strong {
+  letter-spacing: 0.04em;
+}
+
+.top .muted {
+  margin-left: auto;
+}
+
+/* Board ------------------------------------------------------------------ */
+
+.board-toolbar {
+  min-height: 2.2rem;
+}
+
+.flash {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The focused column is marked, so the keyboard never leaves you guessing
+   which one h and l will move you out of. */
+
+.column header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.column h2 {
+  margin: 0;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.column ul {
+  list-style: none;
+  margin: 0;
+}
+
+.card.focused,
+li.card {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--bg);
+  cursor: pointer;
+  box-shadow: none;
+}
+
+li.card.focused {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  /* Two signals, not one: colour alone fails for a fair number of recruiters. */
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+li.card span {
+  font-size: var(--text-small);
+}
+
+li.empty {
+  padding: 0.5rem;
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+/* Dialogs ---------------------------------------------------------------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.dialog {
+  display: grid;
+  overflow-y: auto;
+}
+
+.reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.reasons li {
+  display: grid;
+  gap: 0.1rem;
+  border-radius: var(--radius-chip);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.reasons li.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.badge {
+  justify-self: start;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.shortcuts {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.shortcuts div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: baseline;
+}
+
+.shortcuts dt,
+.shortcuts dd {
+  margin: 0;
+}
+
+/* Candidate profile ------------------------------------------------------ */
+
+.brand {
+  text-decoration: none;
+}
+
+.profile h1 {
+  font-size: 1.3rem;
+  margin-bottom: 0.15rem;
+}
+
+/* The count of unchecked machine output, given its own banner rather than a
+   quiet badge. It is the thing a recruiter should act on before trusting
+   anything else on this page. */
+
+.entry .description {
+  margin: 0.25rem 0 0;
+}
+
+.entry.editing {
+  display: grid;
+}
+
+.note-form textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.note-form-actions button {
+  margin: 0;
+}
+
+.note-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.note:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.note-meta {
+  margin-bottom: 0.15rem;
+}
+
+.note p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.note .message-subject {
+  font-weight: 600;
+  margin: 0.2rem 0;
+}
+
+/* Interviews --------------------------------------------------------------- */
+
+.interview-app-group {
+  border-top: 1px solid var(--line);
+}
+
+.interview-app-group:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.interview-app-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.interview-form {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.member-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.interview-card {
+  gap: 0.25rem;
+}
+
+.scorecard-list {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+  font-size: var(--text-body);
+}
+
+/* Provenance ------------------------------------------------------------- */
+
+.source {
+  font-weight: 600;
+}
+
+/* Unreviewed machine output is the only state that shouts. Everything a
+   person has touched is deliberately quiet, so the eye goes to what still
+   needs a decision. */
+.source.unreviewed {
+  border: 1px solid var(--danger);
+}
+
+.source.confirmed,
+.source.person {
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.skills li.unreviewed-chip {
+  border-style: dashed;
+  border-color: var(--danger);
+}
+
+.contact {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.contact a,
+li.card a {
+  color: inherit;
+}
+
+/* Public careers site ---------------------------------------------------- */
+
+/* Wider line length and larger type than the recruiter screens. This is read
+   once, carefully, often on a phone, by someone who does not use it daily. */
+.careers {
+  margin: 0 auto;
+  font-size: 15px;
+}
+
+.careers h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.job-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.job-list li {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.job-list a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.job-body p {
+  margin: 0 0 0.75rem;
+}
+
+/* The AI disclosure, given a box rather than a footnote. Someone deciding
+   whether to hand over their CV should not have to look for this. */
+.notice {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  margin: 1.5rem 0;
+}
+
+.notice p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.apply h2 {
+  font-size: var(--text-section);
+}
+
+.prefilled {
+  font-size: 0.85rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+}
+
+/* Consent boxes read as sentences, not as fine print. */
+.check {
+  grid-template-columns: auto 1fr;
+}
+
+.check input {
+  width: auto;
+}
+
+.apply button {
+  margin-top: 0.75rem;
+  justify-self: start;
+  padding: 0.6rem 1.2rem;
+}
+
+/* The applicant's chance to correct what the parser read, before it saves. */
+.review {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.review-group {
+  display: grid;
+  gap: 0.5rem;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.review-group legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0;
+}
+
+.review-entry {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+}
+
+.review-entry textarea {
+  min-height: 3.5rem;
+  resize: vertical;
+}
+
+.review-remove {
+  justify-self: start;
+  padding: 0.3rem 0.7rem;
+  font-size: var(--text-small);
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.skill-tag button {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0;
+}
+
+/* Requisitions ----------------------------------------------------------- */
+
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+
+.jobs-table th {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.jobs-table a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+}
+
+/* "live" means a stranger can see this and apply to it. Worth its own colour. */
+.live {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.badge-quiet {
+  margin-left: 0.4rem;
+  font-size: var(--text-caption);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0 0.3rem;
+}
+
+.posting {
+  display: grid;
+  margin-top: 0.5rem;
+}
+
+.posting-preview {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-chip);
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: var(--text-body);
+}
+
+.stages-note {
+  font-size: var(--text-body);
+  margin-top: 1.5rem;
+}
+
+/* Search ----------------------------------------------------------------- */
+
+/* Larger than the other inputs. It is the first thing the eye should land on
+   and usually the only thing on this screen anyone touches. */
+.search-box {
+  font-size: var(--text-reading);
+  padding: 0.65rem 0.8rem;
+}
+
+.search-meta .muted {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.results li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+
+.results li.focused {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Unchecked machine output, flagged in the list as well as on the profile, so
+   it can be found rather than stumbled upon. */
+.unchecked {
+  font-weight: 600;
+}
+
+/* Job shell -------------------------------------------------------------- */
+
+/* The board is wide and scrolls sideways; the settings panel is a form and
+   should not be. Only the shell differs. */
+
+.job-header h1 {
+  margin-bottom: 0.15rem;
+}
+
+.jobs.narrow .job-header {
+  padding: 0;
+}
+
+.tabs {
+  display: flex;
+}
+
+.tabs a {
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Give empty columns a body. Without this a stage with nobody in it collapses
+   to its heading, and a board of mostly-empty stages stops reading as a board
+   at all, which is what made the pipeline hard to see. */
+
+/* Links inherit their surroundings by default. Anywhere a link should look
+   like a link, it is given one explicitly. Without this the browser's default
+   blue and visited-purple leak into breadcrumbs and body copy. */
+
+.muted a,
+.job-header .muted a {
+  color: var(--muted);
+}
+
+.muted a:hover {
+  color: var(--ink);
+}
+
+/* Careers pages are read by people outside the company, where an underlined
+   link is the only reliable affordance. */
+.careers a {
+  color: var(--accent);
+}
+
+/* Shared polish --------------------------------------------------------- */
+.skip-link {
+  color: var(--on-accent);
+  text-decoration: none;
+}
+.workflow-toolbar label, .workflow-form label { display: grid; gap: .35rem; }
+.workflow-form { margin-block: 1rem; }
+.workflow-form fieldset, .bulk-panel fieldset { border: 0; padding: 0; min-width: 0; }
+.form-grid { margin-bottom: 1rem; }
+.form-grid input, .form-grid select, .form-grid textarea { width: 100%; min-width: 0; }
+.workflow-details { margin: 1rem 0; }
+details > summary { cursor: pointer; padding: .65rem 0; font-weight: 600; }
+.table-scroll table { border-collapse: collapse; width: 100%; background: var(--surface); }
+.table-scroll th, .table-scroll td { padding: .7rem; text-align: left; border-bottom: 1px solid var(--line); max-width: 32rem; overflow-wrap: anywhere; }
+.bulk-panel { padding: .75rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.bulk-candidates { max-height: 260px; overflow-y: auto; }
+.bulk-candidates input { width: auto; }
+main:focus { outline: none; }
+button:hover:not(:disabled), .button:hover { box-shadow: var(--shadow-small); }
+button:active:not(:disabled), .button:active { transform: translateY(1px); }
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0.8rem 1.25rem;
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(12px);
+}
+.brand-mark { font-size: 0.9rem; font-weight: 800; }
+.account-copy { display: grid; line-height: 1.15; margin-right: 0.6rem; }
+.account-copy strong { font-size: var(--text-small); }
+.account-menu > .muted { display: none; }
+.jobs-table { background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.jobs-table tbody tr { transition: background 120ms ease; }
+.search-box { background: var(--surface); box-shadow: var(--shadow-small); }
+.results li { padding: 0.85rem 0.75rem; }
+.results li:hover { background: var(--bg); }
+.careers::before { content: "ATS"; display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; margin-bottom: 1.5rem; border-radius: var(--radius-control); color: var(--on-accent); background: var(--accent-strong); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; }
+.job-list li { padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-small); transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }
+.job-list li:hover { transform: translateY(-1px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+.notice { padding: 1rem 1.1rem; }
+.apply { padding: 1.35rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-small); }
+
+@media (max-width: 680px) {
+  .top { padding: 0.7rem 0.8rem; }
+  .account-copy { display: none; }
+  .jobs-table { display: block; overflow-x: auto; white-space: nowrap; }
+  .search-meta { flex-direction: column; }
+  .search-meta .muted { margin-left: 0; }
+  .review-banner { width: 100%; }
+}

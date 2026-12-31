@@ -1,0 +1,21 @@
+---
+import Search from "virtual:starlight/components/Search";
+import ThemeSelect from "virtual:starlight/components/ThemeSelect";
+---
+
+<div class="docs-header">
+  <nav class="docs-identity" aria-label="openATS">
+    <a class="docs-wordmark" href="/" aria-label="openATS home">
+      <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M4 26V6h12v20M16 6l12-3v26l-12-3M10 15v2" />
+      </svg>
+      <span>open<strong>ATS</strong></span>
+    </a>
+    <a class="docs-section-link" href="/docs/">Docs</a>
+  </nav>
+  <div class="docs-search"><Search /></div>
+  <div class="docs-header-actions">
+    <a class="docs-site-link" href="/">Main website <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>
+    <ThemeSelect />
+  </div>
+</div>

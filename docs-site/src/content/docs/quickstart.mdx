@@ -1,0 +1,52 @@
+---
+title: Quickstart
+description: Install openATS on a Linux server with Docker, then sign in.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+This puts openATS on one server with everything it needs: PostgreSQL for the data, ClamAV to check uploads for viruses, and Caddy for HTTPS. The full guide, with backups and upgrades, is [Install on a server](/docs/self-hosting/install/).
+
+<Aside type="note" title="Beta preparation">Start with invented candidates. Before accepting real applications, complete the <a href="/docs/self-hosting/beta-checklist/">beta release checklist</a>, including email, access checks and an off-server backup and restore.</Aside>
+
+## What you need
+
+- **A Linux server with Docker** and the Compose plugin: 2 CPUs and 4 GB of memory is comfortable. ClamAV alone uses about 1.5 GB.
+- **A domain pointing at it**, such as `ats.yourcompany.com`, with ports 80 and 443 open.
+- **A mail account to send from**: Gmail, Microsoft 365 or any SMTP service. You add it in the app after signing in.
+
+## Install
+
+<Steps>
+
+1. **Download openATS and open its folder.**
+
+   <Aside type="note">The download opens at launch. This step gets its command then.</Aside>
+
+   ```sh
+   cd ats
+   ```
+
+2. **Run the guided installer.**
+
+   ```sh
+   deploy/ats install
+   ```
+
+   It asks for your domain, writes the deployment settings with a random database password, checks the server, builds and starts the services, and creates your organization and first owner. The first start takes a few minutes while the image builds, migrations run and ClamAV downloads its signatures.
+
+3. **Check the installation.**
+
+   ```sh
+   deploy/ats status
+   ```
+
+   This checks running services and whether openATS answers inside the server and at your HTTPS domain. To check server requirements separately, use `deploy/ats doctor`. The [installation guide](/docs/self-hosting/install/) also covers manual installation.
+
+4. **Sign in** at `https://<your domain>`, then follow [First steps after signing in](/docs/getting-started/first-steps/).
+
+</Steps>
+
+## Trying it on your own computer
+
+To look around without a server, the project runs locally with Python 3.12, Node 22 and PostgreSQL, and comes with demo data: a job, candidates at each stage and an account for each role. The steps are in the project's README.

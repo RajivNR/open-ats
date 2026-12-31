@@ -1,0 +1,32 @@
+---
+title: First steps after signing in
+description: What to set up first, and where each setting lives.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+You're signed in as the owner of a new organization. The **Get set up** checklist on Overview tracks email, time zone, team invitations and careers branding. These steps make openATS ready for the rest of the team and for candidates, in the order that matters.
+
+<Steps>
+
+1. **Set up email: Integrations → Email.** Enter the mail account openATS sends from and send yourself a test. Until email works, invitations, portal links and candidate emails wait in the outbox. See [Email](/docs/integrations/email/).
+
+2. **Protect your own account: Account → Sign-in and security.** Turn on two-factor sign-in. To require it for everyone, use **Settings → Two-factor sign-in**. See [Two-factor sign-in](/docs/security/two-factor/).
+
+3. **Choose your time zone: Settings → Organization.** Interview times, due dates and reports follow it.
+
+4. **Invite your team: Settings → Team.** Assign an account role or a custom role from **Settings → Roles**, with department or location access where needed. What each role can see is decided in the database. See [Security overview](/docs/security/overview/).
+
+5. **Set your hiring stages: Settings → Hiring stages.** These are the pipelines new jobs start with. Each job can still rename, reorder, add or remove its own stages.
+
+6. **Design the careers site: Settings → Careers site.** Add your logo, colours, sections and, if you like, your own domain, with a live preview. See [Careers site and job boards](/docs/product/careers-site/).
+
+7. **Decide what candidates see: Settings → What candidates see.** How each stage is described in the candidate portal, and whether candidates who wait longer than usual get a note.
+
+8. **Connect calendars: Integrations → Calendar** (optional). With Google Workspace or Microsoft 365 connected, candidates can pick interview times around each interviewer's busy time. See [Interviews and scheduling](/docs/product/interviews/#calendar-connections).
+
+9. **Open your first job.** Follow [Tutorial: your first hire](/docs/getting-started/first-hire/).
+
+</Steps>
+
+Everything with AI in it starts switched off. Before accepting applications, complete the [beta release checklist](/docs/self-hosting/beta-checklist/). Turn on only what you want under **Settings → AI governance**, after reading [AI under human oversight](/docs/product/ai/).

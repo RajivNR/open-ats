@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="360" viewBox="0 0 1056 360" role="img" aria-labelledby="title desc">
+<title id="title">openATS — better hiring, on your terms</title>
+<desc id="desc">An illustrated hiring workspace. Self-hosted, open source, and built around people.</desc>
+<defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dbe7e0"/></pattern></defs>
+<rect width="1056" height="360" rx="24" fill="#f4f7f2"/>
+<rect x="590" width="466" height="360" fill="url(#grid)"/>
+<circle cx="1006" cy="15" r="125" fill="#d6eadc"/>
+<circle cx="675" cy="350" r="86" fill="#e9d9c5" opacity=".55"/>
+<g font-family="Segoe UI,DejaVu Sans,sans-serif">
+<rect x="44" y="36" width="36" height="36" rx="10" fill="#087f73"/>
+<g transform="translate(50 41)" fill="none" stroke="white" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12a23 23 0 0 0 18 0M10 12v3h4v-3"/></g>
+<text x="94" y="62" font-size="20" font-weight="700" fill="#173b39">openATS</text>
+<text x="44" y="149" font-size="53" font-weight="700" letter-spacing="-2" fill="#173b39">Better hiring.</text>
+<text x="44" y="211" font-size="53" font-weight="700" letter-spacing="-2" fill="#087f73">On your terms.</text>
+<text x="46" y="254" font-size="19" fill="#59716e">From the first application to a signed offer.</text>
+<text x="46" y="301" font-size="13" font-weight="600" letter-spacing="1" fill="#173b39">OPEN SOURCE  /  SELF-HOSTED  /  PEOPLE FIRST</text>
+<rect x="626" y="75" width="375" height="232" rx="18" fill="#d5e3da" opacity=".65"/>
+<rect x="615" y="62" width="375" height="232" rx="18" fill="white" stroke="#d7e5df"/>
+<circle cx="637" cy="83" r="3" fill="#e6c3a9"/><circle cx="649" cy="83" r="3" fill="#ded9b0"/><circle cx="661" cy="83" r="3" fill="#b4d7c3"/>
+<text x="638" y="122" font-size="13" font-weight="700" fill="#59716e">YOUR TEAM. ONE WORKSPACE.</text>
+<path d="M647 163H953" stroke="#d7e5df" stroke-width="2"/>
+<g fill="#087f73"><circle cx="653" cy="163" r="5"/><circle cx="744" cy="163" r="5"/><circle cx="835" cy="163" r="5"/><circle cx="953" cy="163" r="5"/></g>
+<text x="638" y="189" font-size="12" fill="#59716e">Apply</text><text x="725" y="189" font-size="12" fill="#59716e">Review</text><text x="813" y="189" font-size="12" fill="#59716e">Interview</text><text x="936" y="189" font-size="12" fill="#59716e">Hire</text>
+<rect x="638" y="212" width="328" height="58" rx="12" fill="#edf6f1"/>
+<circle cx="665" cy="241" r="15" fill="#087f73"/><path d="m658 241 5 5 10-11" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="691" y="236" font-size="14" font-weight="600" fill="#173b39">A little more human.</text>
+<text x="691" y="256" font-size="12" fill="#59716e">Your process. Your infrastructure.</text>
+</g></svg>

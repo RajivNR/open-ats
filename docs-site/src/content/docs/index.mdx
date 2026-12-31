@@ -1,0 +1,50 @@
+---
+title: openATS documentation
+description: openATS is an open source, self-hosted applicant tracking system where people make the decisions.
+hero:
+  tagline: Careers pages, candidate reviews, interviews and signed offers in one workspace, on infrastructure you control. AI stays optional. People make the hiring decisions.
+  actions:
+    - text: Quickstart
+      link: /docs/quickstart/
+      icon: right-arrow
+    - text: How it fits together
+      link: /docs/product/overview/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard, Aside } from "@astrojs/starlight/components";
+
+<Aside type="note" title="Launching soon">
+  openATS is preparing for a self-hosted beta. These guides cover the current release candidate. The download opens at launch. Start with the [Quickstart](/docs/quickstart/) and [beta release checklist](/docs/self-hosting/beta-checklist/).
+</Aside>
+
+Guides reviewed on 10 November 2026 against repository commit `51d008a`. The API reference is generated from the current backend.
+
+## Start here
+
+<CardGrid>
+  <LinkCard title="Quickstart" href="/docs/quickstart/" description="Install openATS on a server with Docker in four steps, with HTTPS and virus checks included." />
+  <LinkCard title="First steps after signing in" href="/docs/getting-started/first-steps/" description="Email, two-factor sign-in, your team and the careers site, in the order that matters." />
+  <LinkCard title="Tutorial: your first hire" href="/docs/getting-started/first-hire/" description="One job from opening to a signed offer, and where each step happens." />
+  <LinkCard title="How it fits together" href="/docs/product/overview/" description="Jobs, candidates, interviews, offers and the portal, and the rules that hold them together." />
+</CardGrid>
+
+## Using openATS
+
+<CardGrid>
+  <LinkCard title="Jobs and requisitions" href="/docs/product/jobs/" description="Approvals, templates, job health and closing a job." />
+  <LinkCard title="Candidates" href="/docs/product/candidates/" description="Profiles, CV parsing, search, duplicates and tags." />
+  <LinkCard title="Interviews and scheduling" href="/docs/product/interviews/" description="Self-scheduling, scorecards, question banks and debriefs." />
+  <LinkCard title="Offers and signatures" href="/docs/product/offers/" description="Approval chains, offer letters and electronic signature." />
+  <LinkCard title="Candidate portal" href="/docs/product/candidate-portal/" description="What candidates see and can do, in plain words." />
+  <LinkCard title="AI under human oversight" href="/docs/product/ai/" description="The AI register, review, and what AI never decides." />
+</CardGrid>
+
+## Run it and connect it
+
+<CardGrid>
+  <LinkCard title="Self-hosting" href="/docs/self-hosting/install/" description="Install, back up, restore and upgrade." />
+  <LinkCard title="Integrations" href="/docs/integrations/overview/" description="Email, calendars, single sign-on and job boards." />
+  <LinkCard title="Security and privacy" href="/docs/security/overview/" description="Access, two-factor sign-in, data requests and retention." />
+  <LinkCard title="API and webhooks" href="/docs/developers/api-overview/" description="Scoped API keys, signed webhooks and the API reference." />
+</CardGrid>

@@ -1,0 +1,89 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    # Each pair pins the other to one exact version, so moving one alone
+    # cannot install.
+    groups:
+      pydantic:
+        patterns: ["pydantic", "pydantic-core"]
+      psycopg:
+        patterns: ["psycopg", "psycopg-binary", "psycopg-pool"]
+      # httpx2 (via the Anthropic SDK) pins httpcore2 to its own version.
+      httpx2:
+        patterns: ["httpx2", "httpcore2"]
+      # mypy raises its floor on ast-serialize and librt between minors.
+      mypy:
+        patterns: ["mypy", "ast-serialize", "librt"]
+    ignore:
+      # botocore (boto3, the S3 storage backend) requires python-dateutil < 3.
+      # Revisit when botocore allows 3.
+      - dependency-name: python-dateutil
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # @vitejs/plugin-react follows Vite's major versions.
+      vite:
+        patterns: ["vite", "@vitejs/*", "vitest"]
+      # react, react-dom and their types peer-depend on each other's major,
+      # and react-router 8 needs React 19 types, so they move as one.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom", "react-router"]
+    ignore:
+      # openapi-typescript (the API type generator) accepts only TypeScript 5,
+      # and TypeScript 7 has no JavaScript API at all. Revisit when it
+      # supports a newer major.
+      - dependency-name: typescript
+        versions: [">=6"]
+      # React 19 (and react-router 8, which needs it) is a planned upgrade,
+      # not a weekly bump. Remove these when doing that round.
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-router
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /docs-site
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    ignore:
+      # A new Python or Node release is a planned upgrade (wheels, tests, the
+      # whole image), not a monthly bump. Python counts 3.13 as a minor
+      # version, so it is held by range.
+      - dependency-name: python
+        versions: [">=3.13"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    ignore:
+      # A new Postgres major cannot read an existing data directory: installs
+      # need a dump and restore (or pg_upgrade) first. Never a routine bump.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

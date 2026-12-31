@@ -1,0 +1,24 @@
+# A public, read-only demo: the usual stack plus a service that rebuilds the
+# database from the demo data every night. Only for a server holding nothing
+# else; the reset deletes everything.
+#
+#   docker compose -f compose.yml -f demo.compose.yml up -d
+services:
+  app:
+    environment:
+      DEMO_MODE: "true"
+      DEMO_RESET_HOUR_UTC: "3"
+      # Nobody reads the demo accounts' mail.
+      EMAIL_BACKEND: disabled
+
+  demo-reset:
+    image: ${ATS_IMAGE:-ats:local}
+    restart: unless-stopped
+    command: demo-scheduler
+    environment:
+      DATABASE_URL: postgresql://ats:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/ats
+      DEMO_MODE: "true"
+      DEMO_RESET_HOUR_UTC: "3"
+    depends_on:
+      db:
+        condition: service_healthy

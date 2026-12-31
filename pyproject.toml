@@ -1,0 +1,84 @@
+[project]
+name = "ats"
+dynamic = ["version"]
+description = "An open source applicant tracking system."
+requires-python = ">=3.12"
+license = {text = "AGPL-3.0-or-later"}
+
+# The application and database tooling use the stack chosen in ADR 0002.
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.54.0",
+    "psycopg[binary,pool]>=3.3.9",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.2",
+    "sqlalchemy>=2.1.6",          # Core only. The ORM does not own this schema.
+    "procrastinate>=2.0",       # Postgres-backed jobs, so self-host stays two services.
+    "joserfc>=1.7.7",           # OIDC token verification.
+    "httpx>=0.27",            # Discovery and token exchange.
+    "cryptography>=50.0.2",     # JWT signature verification.
+    "python3-saml>=1.16,<2",    # Strict SAML validation, including XML signatures.
+    "argon2-cffi>=23.1",      # Password hashing.
+    "boto3>=1.35",              # S3 API, MinIO locally.
+    "anthropic>=0.40",          # Resume parsing, behind an adapter.
+    "pypdf>=7.4.2",             # Text extraction; includes PDF parser security fixes.
+    "pillow>=13.0.0",           # Careers images are decoded and re-encoded locally.
+    "python-multipart>=0.0.12", # Resume uploads.
+    "fpdf2>=2.8",               # Offer letter PDFs.
+    "segno>=1.6",               # QR codes for authenticator app setup.
+    "dnspython>=2.6",           # Checking the TXT record that proves an SSO domain.
+    "webauthn>=2.7,<3",         # Passkeys: WebAuthn registration and sign-in checks.
+    "sentry-sdk>=2.74",         # Optional error reports; nothing is sent without SENTRY_DSN.
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.17.3",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["db/test", "tests"]
+# Tests need a real PostgreSQL and skip without one. See ADR 0002 for why the
+# in-process database we had under TypeScript is not available here.
+filterwarnings = [
+    "error",
+    # Starlette 1.6 imports this deprecated AnyIO alias in its test client.
+    # Keep application warnings fatal; suppress only this upstream import.
+    "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning",
+    # python3-saml 1.16 still uses utcnow internally on Python 3.12.
+    "ignore:datetime.datetime.utc(now|fromtimestamp)\\(\\) is deprecated:DeprecationWarning:onelogin.saml2.utils",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+# Neither ships type information. Both are used behind our own adapters, which
+# are typed, so the untyped surface stops at the boundary.
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["onelogin.*"]
+ignore_missing_imports = true
+
+[tool.setuptools.dynamic]
+version = { attr = "ats.__version__" }
